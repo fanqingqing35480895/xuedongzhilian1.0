@@ -1,0 +1,91 @@
+package com.xuedongzhilian.controller;
+
+import com.xuedongzhilian.dto.Result;
+import com.xuedongzhilian.entity.User;
+import com.xuedongzhilian.entity.UserInfo;
+import com.xuedongzhilian.service.IUserInfoService;
+import com.xuedongzhilian.service.IUserService;
+import com.xuedongzhilian.utils.UserHolder;
+import cn.hutool.core.bean.BeanUtil;
+import com.xuedongzhilian.dto.UserDTO;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpSession;
+
+/**
+ * <p>
+ * 前端控制器
+ * </p>
+ *
+ * @author 范晴晴
+ * @since 2025-11-29
+ */
+@Slf4j
+@RestController
+@RequestMapping("/user")
+public class UserController {
+
+    @Resource
+    private IUserService userService;
+
+    @Resource
+    private IUserInfoService userInfoService;
+
+    /**
+     * 登出功能
+     * @return 无
+     */
+    @PostMapping("/logout")
+    public Result logout(){
+        // TODO 实现登出功能
+        return Result.fail("功能未完成");
+    }
+
+    @GetMapping("/me")
+    public Result me(){
+        // 获取当前登录的用户并返回
+        UserDTO user = UserHolder.getUser();
+        if (user == null) {
+            return Result.fail("用户未登录");
+        }
+        return Result.ok(user);
+    }
+
+    @GetMapping("/info/{id}")
+    public Result info(@PathVariable("id") Long userId){
+        // 查询详情
+        UserInfo info = userInfoService.getById(userId);
+        if (info == null) {
+            // 没有详情，应该是第一次查看详情
+            return Result.ok();
+        }
+        info.setCreateTime(null);
+        info.setUpdateTime(null);
+        // 返回
+        return Result.ok(info);
+    }
+    @GetMapping("/{id}")
+    public Result queryUserById(@PathVariable("id") Long userId){
+        // 查询详情
+        User user = userService.getById(userId);
+        if (user == null) {
+            return Result.ok();
+        }
+        UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
+        // 返回
+        return Result.ok(userDTO);
+    }
+    //用户签到功能
+    @PostMapping("/sign")
+    public Result sign(){
+        return userService.sign();
+    }
+
+    //签到统计
+    @GetMapping("/sign/count")
+    public Result signCount(){
+        return userService.signCount();
+    }
+}
